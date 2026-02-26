@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canada Dream Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #040d08;
+  --bg2: #081510;
+  --bg3: #0d1f14;
+  --bg4: #122518;
+  --green: #00e676;
+  --green2: #00c853;
+  --green3: #69f0ae;
+  --green-dim: #1a3d25;
+  --gold: #ffd740;
+  --gold2: #ffab00;
+  --red: #ff5252;
+  --blue: #40c4ff;
+  --text: #e0f2e9;
+  --text-dim: #4a7a5a;
+  --text-mid: #8ab898;
+  --border: rgba(0,230,118,0.1);
+  --border2: rgba(0,230,118,0.2);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Mono',monospace;
+  font-weight:300;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse at 10% 20%,rgba(0,230,118,0.04) 0%,transparent 50%),
+    radial-gradient(ellipse at 90% 80%,rgba(255,215,64,0.03) 0%,transparent 50%);
+  pointer-events:none;z-index:0;
+}
+
+/* GRID LINES */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,230,118,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,230,118,0.025) 1px,transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;z-index:0;
+}
+
+.app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:32px 24px 80px;}
+
+/* HEADER */
+header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:40px;
+  padding-bottom:24px;
+  border-bottom:1px solid var(--border2);
+  animation:fadeDown 0.7s ease both;
+}
+.brand{}
+.brand-tag{
+  font-size:0.6rem;letter-spacing:0.35em;text-transform:uppercase;
+  color:var(--green);margin-bottom:6px;
+  display:flex;align-items:center;gap:8px;
+}
+.brand-tag::before{content:'';width:24px;height:1px;background:var(--green);}
+.brand-name{
+  font-family:'Syne',sans-serif;
+  font-size:1.7rem;font-weight:800;
+  color:var(--text);letter-spacing:-0.02em;
+  line-height:1;
+}
+.brand-name span{color:var(--green);}
+.brand-sub{font-size:0.7rem;color:var(--text-dim);margin-top:4px;letter-spacing:0.05em;}
+
+.header-goal{text-align:right;}
+.goal-label{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;}
+.goal-amount{
+  font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:700;
+  color:var(--gold);letter-spacing:-0.02em;
+}
+.goal-sub{font-size:0.65rem;color:var(--text-dim);margin-top:2px;}
+
+/* TOP STATS */
+.stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+  margin-bottom:28px;
+  animation:fadeUp 0.6s 0.1s ease both;
+}
+.stat-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:20px;
+  position:relative;overflow:hidden;
+  transition:border-color 0.3s,transform 0.3s;
+}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-3px);}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--accent,var(--green));
+  opacity:0.6;
+}
+.stat-label{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;}
+.stat-val{
+  font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;
+  color:var(--accent,var(--green));line-height:1;margin-bottom:4px;
+}
+.stat-sub{font-size:0.65rem;color:var(--text-dim);}
+
+/* MAIN PROGRESS */
+.progress-section{
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  padding:28px 32px;
+  margin-bottom:28px;
+  animation:fadeUp 0.6s 0.15s ease both;
+}
+.progress-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;}
+.progress-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--text);}
+.progress-pct{font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;color:var(--green);line-height:1;}
+
+.progress-track{
+  background:var(--bg4);
+  border-radius:4px;height:12px;
+  overflow:hidden;margin-bottom:14px;
+  position:relative;
+}
+.progress-fill{
+  height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--green2),var(--green),var(--green3));
+  transition:width 1s cubic-bezier(0.16,1,0.3,1);
+  position:relative;
+}
+.progress-fill::after{
+  content:'';position:absolute;right:0;top:0;bottom:0;width:20px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3));
+  animation:shimmer 2s infinite;
+}
+.progress-milestones{
+  display:flex;justify-content:space-between;
+  font-size:0.6rem;color:var(--text-dim);letter-spacing:0.05em;
+}
+.milestone{text-align:center;}
+.milestone.reached{color:var(--green);}
+
+/* YEAR BREAKDOWN */
+.years-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  margin-bottom:28px;
+  animation:fadeUp 0.6s 0.2s ease both;
+}
+.year-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:20px;
+  transition:border-color 0.3s;
+}
+.year-card.active-year{border-color:var(--green2);}
+.year-card:hover{border-color:var(--border2);}
+.year-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.year-label{
+  font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:700;color:var(--text);
+}
+.year-badge{
+  font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;
+  padding:3px 10px;border-radius:20px;
+  background:rgba(0,200,83,0.1);color:var(--green2);
+  border:1px solid rgba(0,200,83,0.2);
+}
+.year-badge.current{background:rgba(0,230,118,0.15);color:var(--green);border-color:rgba(0,230,118,0.3);}
+.year-badge.future{background:rgba(74,122,90,0.1);color:var(--text-dim);border-color:var(--border);}
+.year-target{font-size:0.65rem;color:var(--text-dim);margin-bottom:6px;}
+.year-earned{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:var(--green);margin-bottom:12px;}
+.year-track{background:var(--bg4);border-radius:3px;height:5px;overflow:hidden;}
+.year-fill{height:100%;border-radius:3px;background:var(--green2);transition:width 0.8s ease;}
+
+/* LAYOUT */
+.main-grid{
+  display:grid;grid-template-columns:1fr 380px;gap:24px;
+  animation:fadeUp 0.6s 0.25s ease both;
+}
+
+/* LOG EARNINGS */
+.panel{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:24px;
+}
+.panel-title{
+  font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;
+  color:var(--text);margin-bottom:20px;
+  display:flex;align-items:center;gap:8px;
+}
+.panel-title::before{content:'>';color:var(--green);font-size:0.85rem;}
+
+label{display:block;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+input,select,textarea{
+  width:100%;background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:6px;padding:10px 14px;
+  color:var(--text);font-family:'DM Mono',monospace;
+  font-size:0.82rem;outline:none;transition:border 0.2s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--green2);}
+select option{background:var(--bg2);}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.form-grid .span2{grid-column:span 2;}
+
+.btn{
+  padding:11px 24px;border-radius:6px;border:none;
+  font-family:'DM Mono',monospace;font-size:0.75rem;
+  letter-spacing:0.1em;cursor:pointer;transition:all 0.25s;font-weight:500;
+}
+.btn-green{background:var(--green2);color:var(--bg);}
+.btn-green:hover{background:var(--green);transform:translateY(-1px);}
+.btn-outline{background:none;border:1px solid var(--border2);color:var(--text-dim);}
+.btn-outline:hover{border-color:var(--green);color:var(--green);}
+.btn-sm{padding:5px 12px;font-size:0.65rem;}
+.btn-danger{background:rgba(255,82,82,0.1);border:1px solid rgba(255,82,82,0.2);color:var(--red);}
+.btn-danger:hover{background:rgba(255,82,82,0.2);}
+
+/* TRANSACTIONS */
+.tx-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;padding-right:4px;}
+.tx-list::-webkit-scrollbar{width:4px;}
+.tx-list::-webkit-scrollbar-track{background:var(--bg3);}
+.tx-list::-webkit-scrollbar-thumb{background:var(--green-dim);border-radius:4px;}
+
+.tx-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:12px 14px;
+  transition:border-color 0.2s;
+  animation:fadeUp 0.3s ease both;
+}
+.tx-item:hover{border-color:var(--border2);}
+.tx-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+}
+.tx-info{flex:1;min-width:0;}
+.tx-desc{font-size:0.78rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-meta{font-size:0.62rem;color:var(--text-dim);margin-top:2px;}
+.tx-amount{
+  font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;
+  color:var(--green);flex-shrink:0;
+}
+.tx-remove{
+  background:none;border:none;color:var(--text-dim);
+  cursor:pointer;font-size:0.75rem;opacity:0;
+  transition:all 0.2s;flex-shrink:0;
+}
+.tx-item:hover .tx-remove{opacity:1;}
+.tx-remove:hover{color:var(--red);}
+
+/* STREAM COLORS */
+.stream-freelance{background:#00e676;}
+.stream-product{background:#ffd740;}
+.stream-content{background:#40c4ff;}
+.stream-job{background:#ea80fc;}
+.stream-other{background:#ff6d00;}
+
+/* MONTHLY CHART */
+.chart-section{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:24px;margin-bottom:24px;
+  animation:fadeUp 0.6s 0.3s ease both;
+}
+.chart-bars{
+  display:flex;align-items:flex-end;gap:6px;
+  height:140px;margin-top:16px;
+}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.chart-bar{
+  width:100%;border-radius:3px 3px 0 0;
+  background:linear-gradient(to top,var(--green2),var(--green));
+  transition:height 0.6s cubic-bezier(0.16,1,0.3,1);
+  min-height:2px;position:relative;cursor:pointer;
+}
+.chart-bar:hover::after{
+  content:attr(data-tip);
+  position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
+  background:var(--bg4);border:1px solid var(--border2);
+  padding:4px 8px;border-radius:4px;font-size:0.6rem;
+  color:var(--green);white-space:nowrap;margin-bottom:4px;
+}
+.chart-bar.target-bar{background:rgba(0,230,118,0.1);border:1px dashed rgba(0,230,118,0.2);}
+.chart-label{font-size:0.55rem;color:var(--text-dim);letter-spacing:0.05em;}
+
+/* STREAM BREAKDOWN */
+.stream-section{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:24px;
+  animation:fadeUp 0.6s 0.35s ease both;
+}
+.stream-list{display:flex;flex-direction:column;gap:12px;margin-top:12px;}
+.stream-row{display:flex;align-items:center;gap:12px;}
+.stream-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.stream-name{font-size:0.75rem;color:var(--text-mid);flex:1;}
+.stream-track{flex:2;background:var(--bg4);border-radius:3px;height:6px;overflow:hidden;}
+.stream-fill{height:100%;border-radius:3px;transition:width 0.8s ease;}
+.stream-amt{font-size:0.72rem;color:var(--text);min-width:70px;text-align:right;}
+
+/* MOTIVATIONAL BANNER */
+.motive-banner{
+  background:linear-gradient(135deg,var(--bg3),var(--bg4));
+  border:1px solid var(--border2);
+  border-radius:10px;padding:24px;
+  margin-bottom:24px;
+  display:flex;align-items:center;gap:20px;
+  animation:fadeUp 0.6s 0.4s ease both;
+}
+.motive-icon{font-size:2rem;flex-shrink:0;}
+.motive-text{}
+.motive-main{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;color:var(--text);margin-bottom:4px;}
+.motive-sub{font-size:0.72rem;color:var(--text-dim);line-height:1.5;}
+
+/* CANADA COUNTDOWN */
+.countdown-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  margin-bottom:24px;
+  animation:fadeUp 0.6s 0.45s ease both;
+}
+.cd-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:8px;padding:16px;text-align:center;
+}
+.cd-val{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--gold);}
+.cd-label{font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-dim);margin-top:4px;}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--bg3);border-radius:8px;padding:4px;margin-bottom:24px;width:fit-content;}
+.tab{
+  padding:7px 18px;border-radius:6px;border:none;
+  background:none;color:var(--text-dim);
+  font-family:'DM Mono',monospace;font-size:0.72rem;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.05em;
+}
+.tab.active{background:var(--green2);color:var(--bg);font-weight:500;}
+.tab:not(.active):hover{color:var(--text);background:rgba(0,230,118,0.06);}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--text-dim);}
+.empty-icon{font-size:2rem;opacity:0.3;margin-bottom:10px;}
+.empty p{font-size:0.78rem;line-height:1.6;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(10px);
+  background:var(--bg4);border:1px solid var(--green2);
+  color:var(--green);padding:12px 24px;border-radius:6px;
+  font-size:0.75rem;z-index:900;opacity:0;
+  transition:all 0.3s;pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ANIMATIONS */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes shimmer{0%,100%{opacity:0;}50%{opacity:1;}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.blink{animation:pulse 2s infinite;}
+
+@media(max-width:800px){
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .years-row{grid-template-columns:1fr;}
+  .main-grid{grid-template-columns:1fr;}
+  .countdown-row{grid-template-columns:repeat(2,1fr);}
+  .form-grid{grid-template-columns:1fr;}
+  .form-grid .span2{grid-column:span 1;}
+  header{flex-direction:column;gap:16px;}
+  .header-goal{text-align:left;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <div class="brand-tag">Mission Active</div>
+    <div class="brand-name">CANADA<span>_</span>DREAM</div>
+    <div class="brand-sub">// earnings tracker · 3-year plan · 50,000 CAD target</div>
+  </div>
+  <div class="header-goal">
+    <div class="goal-label">Goal</div>
+    <div class="goal-amount">50,000 CAD</div>
+    <div class="goal-sub" id="goal-usd-note">≈ $37,000 USD · target: <span id="target-date">—</span></div>
+  </div>
+</header>
+
+<!-- CANADA COUNTDOWN -->
+<div class="countdown-row" id="countdown-row">
+  <div class="cd-card"><div class="cd-val" id="cd-days">—</div><div class="cd-label">Days Left</div></div>
+  <div class="cd-card"><div class="cd-val" id="cd-months">—</div><div class="cd-label">Months Left</div></div>
+  <div class="cd-card"><div class="cd-val" id="cd-needed">—</div><div class="cd-label">CAD / Month Needed</div></div>
+  <div class="cd-card"><div class="cd-val blink" id="cd-status">🟢</div><div class="cd-label">On Track?</div></div>
+</div>
+
+<!-- STATS ROW -->
+<div class="stats-row">
+  <div class="stat-card" style="--accent:var(--green)">
+    <div class="stat-label">Total Earned</div>
+    <div class="stat-val" id="s-total">$0</div>
+    <div class="stat-sub" id="s-total-cad">0 CAD</div>
+  </div>
+  <div class="stat-card" style="--accent:var(--gold)">
+    <div class="stat-label">This Month</div>
+    <div class="stat-val" id="s-month">$0</div>
+    <div class="stat-sub" id="s-month-target">target: $—</div>
+  </div>
+  <div class="stat-card" style="--accent:var(--blue)">
+    <div class="stat-label">Remaining Goal</div>
+    <div class="stat-val" id="s-remaining">50K CAD</div>
+    <div class="stat-sub" id="s-remaining-pct">0% complete</div>
+  </div>
+  <div class="stat-card" style="--accent:#ea80fc">
+    <div class="stat-label">Best Month</div>
+    <div class="stat-val" id="s-best">$0</div>
+    <div class="stat-sub" id="s-best-when">—</div>
+  </div>
+</div>
+
+<!-- MAIN PROGRESS -->
+<div class="progress-section">
+  <div class="progress-header">
+    <div class="progress-title">// OVERALL MISSION PROGRESS</div>
+    <div class="progress-pct" id="prog-pct">0%</div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+  <div class="progress-milestones">
+    <div class="milestone" id="m0">$0</div>
+    <div class="milestone" id="m1">$9,250<br><span style="font-size:0.55rem">Year 1</span></div>
+    <div class="milestone" id="m2">$24,000<br><span style="font-size:0.55rem">Year 2</span></div>
+    <div class="milestone" id="m3">$37,000<br><span style="font-size:0.55rem">Goal ✈️</span></div>
+  </div>
+</div>
+
+<!-- YEAR BREAKDOWN -->
+<div class="years-row" id="years-row"></div>
+
+<!-- MOTIVATIONAL BANNER -->
+<div class="motive-banner" id="motive-banner">
+  <div class="motive-icon">🚀</div>
+  <div class="motive-text">
+    <div class="motive-main" id="motive-main">Start logging your first earnings!</div>
+    <div class="motive-sub" id="motive-sub">Every dollar you log is one step closer to landing in Canada. You've got this — one entry at a time.</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('log')">Log Earning</button>
+  <button class="tab" onclick="switchTab('history')">History</button>
+  <button class="tab" onclick="switchTab('chart')">Chart</button>
+  <button class="tab" onclick="switchTab('streams')">By Stream</button>
+</div>
+
+<!-- LOG TAB -->
+<div id="tab-log">
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-title">Log New Earning</div>
+      <div class="form-grid">
+        <div>
+          <label>Amount (USD) *</label>
+          <input type="number" id="f-amount" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div>
+          <label>Income Stream</label>
+          <select id="f-stream">
+            <option value="freelance">Freelance / Client Work</option>
+            <option value="product">Digital Products</option>
+            <option value="content">Content / Creator</option>
+            <option value="job">Remote Job / Contract</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label>Date</label>
+          <input type="date" id="f-date">
+        </div>
+        <div>
+          <label>Platform / Client</label>
+          <input type="text" id="f-source" placeholder="e.g. Fiverr, Upwork">
+        </div>
+        <div class="span2">
+          <label>Description</label>
+          <input type="text" id="f-desc" placeholder="e.g. Python automation script for client">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-outline" onclick="clearForm()">Clear</button>
+        <button class="btn btn-green" onclick="logEarning()">+ Log Earning</button>
+      </div>
+    </div>
+
+    <div>
+      <!-- Monthly target setter -->
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-title">Monthly Target</div>
+        <div style="margin-bottom:12px">
+          <label>Set your goal for this month (USD)</label>
+          <input type="number" id="monthly-target-input" placeholder="e.g. 500" min="0">
+        </div>
+        <button class="btn btn-green" style="width:100%" onclick="setMonthlyTarget()">Set Target</button>
+      </div>
+
+      <!-- Quick add -->
+      <div class="panel">
+        <div class="panel-title">Quick Add</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="btn btn-outline" onclick="quickAdd(50,'freelance','Quick gig')">+$50</button>
+          <button class="btn btn-outline" onclick="quickAdd(100,'freelance','Client payment')">+$100</button>
+          <button class="btn btn-outline" onclick="quickAdd(200,'freelance','Project payment')">+$200</button>
+          <button class="btn btn-outline" onclick="quickAdd(500,'job','Monthly contract')">+$500</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY TAB -->
+<div id="tab-history" style="display:none">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="panel-title" style="margin:0">Transaction History</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="filter-stream" onchange="renderHistory()" style="width:auto;font-size:0.7rem;padding:6px 10px">
+          <option value="all">All Streams</option>
+          <option value="freelance">Freelance</option>
+          <option value="product">Products</option>
+          <option value="content">Content</option>
+          <option value="job">Remote Job</option>
+          <option value="other">Other</option>
+        </select>
+        <button class="btn btn-danger btn-sm" onclick="clearAll()">Clear All</button>
+      </div>
+    </div>
+    <div class="tx-list" id="tx-list">
+      <div class="empty"><div class="empty-icon">📋</div><p>No earnings logged yet.<br>Add your first one above!</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHART TAB -->
+<div id="tab-chart" style="display:none">
+  <div class="chart-section">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="panel-title" style="margin:0">Monthly Earnings Chart</div>
+      <span style="font-size:0.65rem;color:var(--text-dim)">Last 12 months</span>
+    </div>
+    <div class="chart-bars" id="chart-bars"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:4px" id="chart-labels"></div>
+  </div>
+</div>
+
+<!-- STREAMS TAB -->
+<div id="tab-streams" style="display:none">
+  <div class="stream-section">
+    <div class="panel-title" style="margin:0">Earnings by Income Stream</div>
+    <div class="stream-list" id="stream-list">
+      <div class="empty"><div class="empty-icon">📊</div><p>No earnings yet.<br>Start logging to see breakdown.</p></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONSTANTS ────────────────────────────────────────────────
+const GOAL_USD = 37000; // 50,000 CAD
+const GOAL_CAD = 50000;
+const CAD_RATE = 1.353; // 1 USD = 1.353 CAD approx
+const START_DATE = new Date();
+const TARGET_DATE = new Date(START_DATE);
+TARGET_DATE.setFullYear(TARGET_DATE.getFullYear() + 3);
+
+const STREAM_META = {
+  freelance: { label: 'Freelance / Client Work', color: '#00e676', cls: 'stream-freelance' },
+  product:   { label: 'Digital Products',        color: '#ffd740', cls: 'stream-product' },
+  content:   { label: 'Content / Creator',        color: '#40c4ff', cls: 'stream-content' },
+  job:       { label: 'Remote Job / Contract',    color: '#ea80fc', cls: 'stream-job' },
+  other:     { label: 'Other',                    color: '#ff6d00', cls: 'stream-other' },
+};
+
+// Year targets in USD
+const YEAR_TARGETS = [
+  { label: 'Year 1', target: 6000,  desc: 'Foundation' },
+  { label: 'Year 2', target: 18000, desc: 'Growth' },
+  { label: 'Year 3', target: 37000, desc: 'Launch 🍁' },
+];
+
+// ── STATE ─────────────────────────────────────────────────────
+let earnings = [];
+let monthlyTarget = 0;
+
+// ── STORAGE ───────────────────────────────────────────────────
+async function load() {
+  try {
+    const r = await window.storage.get('canada-earnings');
+    if (r) earnings = JSON.parse(r.value);
+  } catch(e) { earnings = []; }
+  try {
+    const r2 = await window.storage.get('canada-monthly-target');
+    if (r2) monthlyTarget = parseFloat(r2.value) || 0;
+  } catch(e) { monthlyTarget = 0; }
+  init();
+  renderAll();
+}
+async function persist() {
+  try { await window.storage.set('canada-earnings', JSON.stringify(earnings)); } catch(e) {}
+}
+async function persistTarget() {
+  try { await window.storage.set('canada-monthly-target', String(monthlyTarget)); } catch(e) {}
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+function init() {
+  // Set today's date in form
+  document.getElementById('f-date').value = today();
+  // Show target date
+  document.getElementById('target-date').textContent = fmtDate(TARGET_DATE);
+  // Countdown
+  updateCountdown();
+  setInterval(updateCountdown, 60000);
+}
+
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+function fmtDate(d) {
+  return d.toLocaleDateString('en-US',{month:'short',year:'numeric'});
+}
+function fmtMonth(ym) {
+  const [y,m] = ym.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[parseInt(m)-1] + ' ' + y.slice(2);
+}
+
+// ── COUNTDOWN ─────────────────────────────────────────────────
+function updateCountdown() {
+  const now = new Date();
+  const diff = TARGET_DATE - now;
+  const days = Math.ceil(diff / 86400000);
+  const months = Math.ceil(diff / (30.44 * 86400000));
+  const totalUSD = earnings.reduce((s,e) => s + e.amount, 0);
+  const remainingUSD = Math.max(0, GOAL_USD - totalUSD);
+  const neededPerMonth = months > 0 ? (remainingUSD * CAD_RATE / months).toFixed(0) : 0;
+  const onTrack = getMonthTotal() >= (monthlyTarget || getMonthlyNeeded());
+
+  document.getElementById('cd-days').textContent = days.toLocaleString();
+  document.getElementById('cd-months').textContent = months;
+  document.getElementById('cd-needed').textContent = '$' + neededPerMonth;
+  document.getElementById('cd-status').textContent = onTrack ? '🟢' : '🟡';
+}
+
+function getMonthlyNeeded() {
+  const now = new Date();
+  const diff = TARGET_DATE - now;
+  const months = Math.ceil(diff / (30.44 * 86400000));
+  const totalUSD = earnings.reduce((s,e) => s + e.amount, 0);
+  const remaining = Math.max(0, GOAL_USD - totalUSD);
+  return months > 0 ? remaining / months : 0;
+}
+
+// ── LOG ───────────────────────────────────────────────────────
+function logEarning() {
+  const amount = parseFloat(document.getElementById('f-amount').value);
+  if (!amount || amount <= 0) { showToast('⚠ Enter a valid amount'); return; }
+  const entry = {
+    id: Date.now(),
+    amount,
+    stream: document.getElementById('f-stream').value,
+    date: document.getElementById('f-date').value || today(),
+    source: document.getElementById('f-source').value.trim() || '—',
+    desc: document.getElementById('f-desc').value.trim() || 'Earning',
+  };
+  earnings.unshift(entry);
+  persist();
+  clearForm();
+  renderAll();
+  showToast(`✓ $${amount.toFixed(2)} logged successfully!`);
+}
+
+function quickAdd(amount, stream, desc) {
+  earnings.unshift({ id: Date.now(), amount, stream, date: today(), source: '—', desc });
+  persist(); renderAll();
+  showToast(`✓ $${amount} added!`);
+}
+
+function clearForm() {
+  document.getElementById('f-amount').value = '';
+  document.getElementById('f-source').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-date').value = today();
+  document.getElementById('f-stream').value = 'freelance';
+}
+
+function removeEarning(id) {
+  earnings = earnings.filter(e => e.id !== id);
+  persist(); renderAll();
+  showToast('Entry removed');
+}
+
+function clearAll() {
+  if (!confirm('Clear ALL earnings? This cannot be undone.')) return;
+  earnings = []; persist(); renderAll();
+  showToast('All entries cleared');
+}
+
+function setMonthlyTarget() {
+  const val = parseFloat(document.getElementById('monthly-target-input').value);
+  if (!val || val <= 0) { showToast('⚠ Enter a valid target'); return; }
+  monthlyTarget = val; persistTarget(); renderAll();
+  showToast(`✓ Monthly target set to $${val}`);
+}
+
+// ── HELPERS ───────────────────────────────────────────────────
+function totalUSD() { return earnings.reduce((s,e) => s + e.amount, 0); }
+function totalCAD() { return totalUSD() * CAD_RATE; }
+
+function getMonthTotal(ym) {
+  const key = ym || new Date().toISOString().slice(0,7);
+  return earnings.filter(e => e.date.startsWith(key)).reduce((s,e) => s + e.amount, 0);
+}
+
+function getMonthKey(offset = 0) {
+  const d = new Date();
+  d.setMonth(d.getMonth() + offset);
+  return d.toISOString().slice(0,7);
+}
+
+function getBestMonth() {
+  const byMonth = {};
+  earnings.forEach(e => {
+    const ym = e.date.slice(0,7);
+    byMonth[ym] = (byMonth[ym] || 0) + e.amount;
+  });
+  let best = { amt: 0, ym: null };
+  Object.entries(byMonth).forEach(([ym, amt]) => {
+    if (amt > best.amt) best = { amt, ym };
+  });
+  return best;
+}
+
+function getYearEarnings(yearOffset) {
+  const startYear = new Date().getFullYear() - (new Date().getFullYear() - new Date().getFullYear()) + yearOffset;
+  // Use relative: year 1 = first 12 months from app start, etc.
+  // Simpler: just use calendar year relative to when earnings started
+  const yr = new Date().getFullYear() + yearOffset;
+  return earnings.filter(e => e.date.startsWith(String(yr))).reduce((s,e) => s + e.amount, 0);
+}
+
+// ── RENDER ALL ────────────────────────────────────────────────
+function renderAll() {
+  renderStats();
+  renderProgress();
+  renderYears();
+  renderHistory();
+  renderChart();
+  renderStreams();
+  renderMotivation();
+  updateCountdown();
+}
+
+// ── STATS ─────────────────────────────────────────────────────
+function renderStats() {
+  const total = totalUSD();
+  const cad = totalCAD();
+  const monthTotal = getMonthTotal();
+  const target = monthlyTarget || getMonthlyNeeded();
+  const remaining = Math.max(0, GOAL_USD - total);
+  const pct = Math.min(100, (total / GOAL_USD * 100)).toFixed(1);
+  const best = getBestMonth();
+
+  document.getElementById('s-total').textContent = '$' + fmt(total);
+  document.getElementById('s-total-cad').textContent = fmt(cad) + ' CAD';
+  document.getElementById('s-month').textContent = '$' + fmt(monthTotal);
+  document.getElementById('s-month-target').textContent = 'target: $' + fmt(target);
+  document.getElementById('s-remaining').textContent = fmt(remaining * CAD_RATE) + ' CAD';
+  document.getElementById('s-remaining-pct').textContent = pct + '% complete';
+  document.getElementById('s-best').textContent = '$' + fmt(best.amt);
+  document.getElementById('s-best-when').textContent = best.ym ? fmtMonth(best.ym) : 'No data yet';
+}
+
+function fmt(n) {
+  if (n >= 1000) return (n/1000).toFixed(1) + 'K';
+  return n.toFixed(2);
+}
+
+// ── PROGRESS ──────────────────────────────────────────────────
+function renderProgress() {
+  const total = totalUSD();
+  const pct = Math.min(100, total / GOAL_USD * 100);
+  document.getElementById('prog-pct').textContent = pct.toFixed(1) + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  // Milestones
+  [0, 9250, 24000, 37000].forEach((milestone, i) => {
+    const el = document.getElementById('m' + i);
+    if (el && total >= milestone) el.classList.add('reached');
+    else if (el) el.classList.remove('reached');
+  });
+}
+
+// ── YEARS ─────────────────────────────────────────────────────
+function renderYears() {
+  const currentYear = new Date().getFullYear();
+  const startYear = currentYear; // Year 1 = this year
+  const row = document.getElementById('years-row');
+  row.innerHTML = YEAR_TARGETS.map((yr, i) => {
+    const calYear = startYear + i;
+    const earned = earnings.filter(e => e.date.startsWith(String(calYear))).reduce((s,e) => s + e.amount, 0);
+    const pct = Math.min(100, earned / yr.target * 100);
+    const isCurrent = calYear === currentYear;
+    const isPast = calYear < currentYear;
+    const badgeText = isPast ? 'Complete' : isCurrent ? 'Current' : 'Upcoming';
+    const badgeCls = isPast ? '' : isCurrent ? 'current' : 'future';
+    return `
+      <div class="year-card ${isCurrent ? 'active-year' : ''}">
+        <div class="year-head">
+          <div class="year-label">${yr.label} — ${yr.desc}</div>
+          <div class="year-badge ${badgeCls}">${badgeText}</div>
+        </div>
+        <div class="year-target">Target: $${yr.target.toLocaleString()} USD</div>
+        <div class="year-earned" style="color:${isPast && earned >= yr.target ? 'var(--green)' : isCurrent ? 'var(--gold)' : 'var(--text-dim)'}">
+          $${earned.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+        </div>
+        <div class="year-track"><div class="year-fill" style="width:${pct}%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:0.6rem;color:var(--text-dim)">
+          <span>${pct.toFixed(0)}% of target</span>
+          <span>$${(yr.target - earned > 0 ? (yr.target - earned) : 0).toFixed(0)} left</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── HISTORY ───────────────────────────────────────────────────
+function renderHistory() {
+  const filter = document.getElementById('filter-stream')?.value || 'all';
+  const list = filter === 'all' ? earnings : earnings.filter(e => e.stream === filter);
+  const el = document.getElementById('tx-list');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><p>No entries found.</p></div>`;
+    return;
+  }
+  el.innerHTML = list.map(e => {
+    const meta = STREAM_META[e.stream] || STREAM_META.other;
+    return `
+      <div class="tx-item">
+        <div class="tx-dot ${meta.cls}"></div>
+        <div class="tx-info">
+          <div class="tx-desc">${e.desc}</div>
+          <div class="tx-meta">${meta.label} · ${e.source} · ${e.date}</div>
+        </div>
+        <div class="tx-amount">+$${e.amount.toFixed(2)}</div>
+        <button class="tx-remove" onclick="removeEarning(${e.id})">✕</button>
+      </div>`;
+  }).join('');
+}
+
+// ── CHART ─────────────────────────────────────────────────────
+function renderChart() {
+  const months = [];
+  for (let i = -11; i <= 0; i++) months.push(getMonthKey(i));
+  const totals = months.map(ym => ({
+    ym, total: earnings.filter(e => e.date.startsWith(ym)).reduce((s,e) => s + e.amount, 0)
+  }));
+  const max = Math.max(...totals.map(m => m.total), monthlyTarget || 100);
+  const barsEl = document.getElementById('chart-bars');
+  const labelsEl = document.getElementById('chart-labels');
+  if (!barsEl) return;
+  barsEl.innerHTML = totals.map(m => {
+    const h = max > 0 ? (m.total / max * 120) : 0;
+    const isTarget = m.ym === getMonthKey(0) && monthlyTarget > 0;
+    const targetH = isTarget ? (monthlyTarget / max * 120) : 0;
+    return `
+      <div class="chart-bar-wrap">
+        <div class="chart-bar" style="height:${Math.max(h,2)}px" data-tip="$${m.total.toFixed(0)}"></div>
+      </div>`;
+  }).join('');
+  labelsEl.innerHTML = totals.map(m => `<div class="chart-label">${fmtMonth(m.ym)}</div>`).join('');
+}
+
+// ── STREAMS ───────────────────────────────────────────────────
+function renderStreams() {
+  const byStream = {};
+  Object.keys(STREAM_META).forEach(k => byStream[k] = 0);
+  earnings.forEach(e => { byStream[e.stream] = (byStream[e.stream] || 0) + e.amount; });
+  const total = totalUSD() || 1;
+  const el = document.getElementById('stream-list');
+  const sorted = Object.entries(byStream).sort((a,b) => b[1]-a[1]);
+  if (!earnings.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📊</div><p>No earnings yet.</p></div>`;
+    return;
+  }
+  el.innerHTML = sorted.map(([key, amt]) => {
+    const meta = STREAM_META[key];
+    const pct = amt / total * 100;
+    return `
+      <div class="stream-row">
+        <div class="stream-dot" style="background:${meta.color}"></div>
+        <div class="stream-name">${meta.label}</div>
+        <div class="stream-track">
+          <div class="stream-fill" style="width:${pct}%;background:${meta.color}"></div>
+        </div>
+        <div class="stream-amt">$${amt.toFixed(2)} <span style="color:var(--text-dim);font-size:0.65rem">(${pct.toFixed(0)}%)</span></div>
+      </div>`;
+  }).join('');
+}
+
+// ── MOTIVATION ────────────────────────────────────────────────
+function renderMotivation() {
+  const total = totalUSD();
+  const monthTotal = getMonthTotal();
+  const target = monthlyTarget || getMonthlyNeeded();
+  const pct = total / GOAL_USD * 100;
+  let icon = '🚀', main = '', sub = '';
+
+  if (total === 0) {
+    icon = '🎯'; main = 'Log your very first earning!';
+    sub = 'The journey to Canada starts with one dollar. Open Fiverr, Upwork, or reach out to one local business today.';
+  } else if (pct < 5) {
+    icon = '🌱'; main = `You've started! $${total.toFixed(2)} logged.`;
+    sub = 'Every expert was once a beginner. Keep showing up daily — your skill is growing with every project.';
+  } else if (pct < 20) {
+    icon = '💪'; main = `${pct.toFixed(1)}% of the way there. Momentum building!`;
+    sub = 'You\'re proving it\'s possible. Now focus on getting your first repeat client — consistency beats one-off gigs.';
+  } else if (pct < 50) {
+    icon = '⚡'; main = `Incredible — you're ${pct.toFixed(0)}% to your Canada goal!`;
+    sub = 'This is where most people quit and you\'re still going. Raise your rates — you\'ve earned it.';
+  } else if (pct < 80) {
+    icon = '🍁'; main = `More than halfway! Canada is getting closer.`;
+    sub = 'Start your Canadian visa research now. You\'re on track. Keep the same discipline that got you here.';
+  } else {
+    icon = '✈️'; main = `Almost there! ${(100-pct).toFixed(0)}% left to Canada!`;
+    sub = 'Book that flight. You did what you said you would do from day one.';
+  }
+
+  if (monthTotal > 0 && target > 0) {
+    const monthPct = monthTotal / target * 100;
+    if (monthPct >= 100) sub += ` 🔥 Monthly target crushed! (${monthPct.toFixed(0)}%)`;
+  }
+
+  document.getElementById('motive-icon').textContent = icon;
+  document.getElementById('motive-main').textContent = main;
+  document.getElementById('motive-sub').textContent = sub;
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function switchTab(name) {
+  ['log','history','chart','streams'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t === name ? '' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((el,i) => {
+    const names = ['log','history','chart','streams'];
+    el.classList.toggle('active', names[i] === name);
+  });
+  if (name === 'chart') renderChart();
+  if (name === 'streams') renderStreams();
+  if (name === 'history') renderHistory();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── START ─────────────────────────────────────────────────────
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMIÈRE — Beauty Atelier</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root {
+  --black: #0a0806;
+  --dark: #110e0b;
+  --dark2: #1a1410;
+  --dark3: #231c16;
+  --rose: #c8956c;
+  --rose-light: #e8b89a;
+  --rose-dim: #9b6e4f;
+  --gold: #d4a853;
+  --gold-light: #e8c878;
+  --cream: #f5ede4;
+  --cream-dim: #c4b0a0;
+  --text: #e8ddd4;
+  --text-dim: #8a7a6e;
+  --pink: #e8a0b4;
+  --green: #7ab89a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--black);
+  color:var(--text);
+  font-family:'Jost',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CUSTOM CURSOR */
+.cursor{
+  width:8px;height:8px;
+  background:var(--rose-light);
+  border-radius:50%;
+  position:fixed;
+  pointer-events:none;
+  z-index:9999;
+  transition:transform 0.1s;
+  mix-blend-mode:difference;
+}
+.cursor-ring{
+  width:32px;height:32px;
+  border:1px solid rgba(200,149,108,0.5);
+  border-radius:50%;
+  position:fixed;
+  pointer-events:none;
+  z-index:9998;
+  transition:all 0.15s ease;
+}
+.cursor-ring.hover{transform:scale(2.5);border-color:var(--rose);}
+
+/* NOISE OVERLAY */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1000;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:500;
+  padding:24px 60px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(to bottom,rgba(10,8,6,0.95),transparent);
+  backdrop-filter:blur(2px);
+}
+.nav-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.5rem;
+  letter-spacing:0.3em;
+  color:var(--cream);
+  text-transform:uppercase;
+}
+.nav-logo span{color:var(--rose);}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{
+  color:var(--text-dim);
+  text-decoration:none;
+  font-size:0.72rem;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  transition:color 0.3s;
+}
+.nav-links a:hover{color:var(--rose-light);}
+.nav-right{display:flex;align-items:center;gap:20px;}
+.cart-btn{
+  display:flex;align-items:center;gap:8px;
+  background:none;border:1px solid rgba(200,149,108,0.3);
+  color:var(--rose-light);
+  padding:8px 18px;border-radius:30px;
+  font-family:'Jost',sans-serif;
+  font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;
+  cursor:none;transition:all 0.3s;
+}
+.cart-btn:hover{background:rgba(200,149,108,0.1);border-color:var(--rose);}
+.cart-count{
+  background:var(--rose);color:var(--black);
+  border-radius:50%;width:18px;height:18px;
+  font-size:0.65rem;display:flex;align-items:center;justify-content:center;
+  font-weight:500;
+}
+
+/* HERO */
+.hero{
+  height:100vh;
+  display:flex;align-items:center;
+  position:relative;
+  overflow:hidden;
+  padding:0 60px;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 70% 50%,rgba(200,149,108,0.08) 0%,transparent 60%),
+             radial-gradient(ellipse at 20% 80%,rgba(212,168,83,0.05) 0%,transparent 50%);
+}
+.hero-lines{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(200,149,108,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(200,149,108,0.04) 1px,transparent 1px);
+  background-size:80px 80px;
+}
+.hero-content{
+  position:relative;z-index:2;
+  max-width:560px;
+  animation:heroIn 1.2s cubic-bezier(0.16,1,0.3,1) both;
+}
+.hero-eyebrow{
+  font-size:0.68rem;letter-spacing:0.35em;text-transform:uppercase;
+  color:var(--rose);margin-bottom:24px;
+  display:flex;align-items:center;gap:12px;
+}
+.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--rose);}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3rem,6vw,5.5rem);
+  line-height:0.95;
+  font-weight:300;
+  color:var(--cream);
+  margin-bottom:28px;
+}
+.hero-title em{color:var(--rose-light);font-style:italic;}
+.hero-sub{
+  font-size:0.85rem;color:var(--text-dim);line-height:1.8;
+  margin-bottom:40px;max-width:400px;
+}
+.hero-cta{display:flex;gap:16px;align-items:center;}
+.btn-primary{
+  background:var(--rose);
+  color:var(--black);
+  padding:14px 36px;
+  border:none;border-radius:2px;
+  font-family:'Jost',sans-serif;
+  font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;
+  cursor:none;transition:all 0.3s;font-weight:500;
+}
+.btn-primary:hover{background:var(--rose-light);transform:translateY(-2px);}
+.btn-ghost{
+  background:none;
+  border:1px solid rgba(200,149,108,0.3);
+  color:var(--text-dim);
+  padding:14px 36px;border-radius:2px;
+  font-family:'Jost',sans-serif;
+  font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;
+  cursor:none;transition:all 0.3s;
+}
+.btn-ghost:hover{border-color:var(--rose);color:var(--rose-light);}
+
+.hero-3d{
+  position:absolute;right:5%;top:50%;transform:translateY(-50%);
+  width:500px;height:500px;
+  z-index:2;
+}
+#hero-canvas{width:100%;height:100%;}
+
+.scroll-indicator{
+  position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  color:var(--text-dim);font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;
+  animation:float 2s ease-in-out infinite;
+}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--rose),transparent);}
+
+/* MARQUEE */
+.marquee-section{
+  padding:20px 0;
+  border-top:1px solid rgba(200,149,108,0.1);
+  border-bottom:1px solid rgba(200,149,108,0.1);
+  overflow:hidden;
+  background:var(--dark);
+}
+.marquee-track{
+  display:flex;gap:60px;
+  animation:marquee 25s linear infinite;
+  white-space:nowrap;
+}
+.marquee-item{
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.8rem;letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--text-dim);display:flex;align-items:center;gap:20px;
+}
+.marquee-item::after{content:'✦';color:var(--rose);font-size:0.6rem;}
+
+/* SECTION HEADERS */
+.section-header{
+  text-align:center;margin-bottom:60px;
+}
+.section-eyebrow{
+  font-size:0.65rem;letter-spacing:0.4em;text-transform:uppercase;
+  color:var(--rose);margin-bottom:16px;
+}
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,4vw,3.2rem);
+  font-weight:300;color:var(--cream);
+  line-height:1.1;
+}
+.section-title em{color:var(--rose-light);font-style:italic;}
+
+/* PRODUCTS SECTION */
+.products-section{padding:120px 60px;}
+
+.product-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:24px;
+}
+.product-card{
+  background:var(--dark2);
+  border:1px solid rgba(200,149,108,0.08);
+  border-radius:4px;
+  overflow:hidden;
+  cursor:none;
+  transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
+  position:relative;
+}
+.product-card:hover{
+  border-color:rgba(200,149,108,0.3);
+  transform:translateY(-8px);
+  box-shadow:0 30px 60px rgba(0,0,0,0.4);
+}
+.product-canvas-wrap{
+  height:280px;position:relative;
+  background:radial-gradient(ellipse at center,var(--dark3),var(--dark));
+  overflow:hidden;
+}
+.product-canvas-wrap canvas{width:100%!important;height:100%!important;}
+.product-badge{
+  position:absolute;top:16px;right:16px;
+  background:var(--rose);color:var(--black);
+  padding:4px 12px;border-radius:2px;
+  font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;font-weight:500;
+}
+.product-info{padding:24px;}
+.product-category{
+  font-size:0.62rem;letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--rose-dim);margin-bottom:8px;
+}
+.product-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.25rem;color:var(--cream);margin-bottom:6px;
+}
+.product-desc{font-size:0.78rem;color:var(--text-dim);line-height:1.6;margin-bottom:16px;}
+.product-footer{display:flex;justify-content:space-between;align-items:center;}
+.product-price{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem;color:var(--gold);
+}
+.add-to-cart{
+  background:none;border:1px solid rgba(200,149,108,0.3);
+  color:var(--rose-light);
+  padding:8px 18px;border-radius:2px;
+  font-family:'Jost',sans-serif;
+  font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;
+  cursor:none;transition:all 0.3s;
+}
+.add-to-cart:hover{background:var(--rose);color:var(--black);border-color:var(--rose);}
+.customize-btn{
+  display:block;width:100%;
+  background:rgba(200,149,108,0.06);
+  border:none;border-top:1px solid rgba(200,149,108,0.08);
+  color:var(--text-dim);
+  padding:12px;
+  font-family:'Jost',sans-serif;
+  font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;
+  cursor:none;transition:all 0.3s;
+}
+.customize-btn:hover{background:rgba(200,149,108,0.12);color:var(--rose-light);}
+
+/* CUSTOMIZER */
+.customizer-section{
+  padding:120px 60px;
+  background:var(--dark);
+  position:relative;
+  overflow:hidden;
+}
+.customizer-section::before{
+  content:'';position:absolute;
+  top:-200px;right:-200px;
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(200,149,108,0.05),transparent 70%);
+  pointer-events:none;
+}
+.customizer-layout{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:80px;
+  align-items:center;
+}
+#customizer-canvas-wrap{
+  height:500px;
+  background:radial-gradient(ellipse at center,var(--dark3),var(--dark));
+  border-radius:4px;
+  border:1px solid rgba(200,149,108,0.1);
+  position:relative;
+  overflow:hidden;
+}
+#customizer-canvas{width:100%;height:100%;}
+.customizer-controls{}
+.customizer-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.5rem;font-weight:300;
+  color:var(--cream);margin-bottom:8px;
+  line-height:1.1;
+}
+.customizer-title em{color:var(--rose-light);font-style:italic;}
+.customizer-sub{font-size:0.82rem;color:var(--text-dim);line-height:1.7;margin-bottom:36px;}
+
+.control-group{margin-bottom:28px;}
+.control-label{
+  font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--rose);margin-bottom:12px;display:block;
+}
+
+/* Color swatches */
+.color-swatches{display:flex;gap:10px;flex-wrap:wrap;}
+.swatch{
+  width:32px;height:32px;border-radius:50%;
+  cursor:none;transition:all 0.25s;
+  border:2px solid transparent;
+  position:relative;
+}
+.swatch:hover{transform:scale(1.15);}
+.swatch.active{border-color:var(--cream);transform:scale(1.15);}
+
+/* Option pills */
+.option-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{
+  padding:7px 18px;
+  border:1px solid rgba(200,149,108,0.2);
+  border-radius:30px;
+  font-size:0.72rem;letter-spacing:0.1em;
+  color:var(--text-dim);
+  cursor:none;transition:all 0.25s;background:none;
+  font-family:'Jost',sans-serif;
+}
+.pill:hover{border-color:var(--rose);color:var(--rose-light);}
+.pill.active{background:var(--rose);border-color:var(--rose);color:var(--black);}
+
+/* Slider */
+.range-wrap{display:flex;align-items:center;gap:14px;}
+.range-slider{
+  flex:1;-webkit-appearance:none;appearance:none;
+  height:2px;background:rgba(200,149,108,0.2);
+  border-radius:2px;outline:none;cursor:none;
+}
+.range-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:16px;height:16px;
+  background:var(--rose);
+  border-radius:50%;cursor:none;
+  transition:transform 0.2s;
+}
+.range-slider::-webkit-slider-thumb:hover{transform:scale(1.3);}
+.range-val{font-size:0.8rem;color:var(--rose-light);min-width:40px;text-align:right;}
+
+.customizer-price{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2rem;color:var(--gold);
+  margin:28px 0 20px;
+}
+.customizer-price span{font-size:0.8rem;color:var(--text-dim);font-family:'Jost',sans-serif;font-weight:300;}
+
+.btn-row{display:flex;gap:12px;}
+
+/* FEATURED STRIP */
+.features-section{
+  padding:100px 60px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1px;
+  background:rgba(200,149,108,0.08);
+}
+.feature-item{
+  background:var(--black);
+  padding:48px 40px;text-align:center;
+  transition:background 0.3s;
+}
+.feature-item:hover{background:var(--dark2);}
+.feature-icon{
+  font-size:2rem;margin-bottom:20px;
+  display:block;
+}
+.feature-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;color:var(--cream);margin-bottom:8px;
+}
+.feature-desc{font-size:0.75rem;color:var(--text-dim);line-height:1.6;}
+
+/* TESTIMONIALS */
+.testimonials-section{
+  padding:120px 60px;
+  background:var(--dark);
+  text-align:center;
+}
+.testimonial-track{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:24px;margin-top:60px;
+}
+.testimonial-card{
+  background:var(--dark2);
+  border:1px solid rgba(200,149,108,0.08);
+  border-radius:4px;padding:36px;text-align:left;
+  transition:border-color 0.3s;
+}
+.testimonial-card:hover{border-color:rgba(200,149,108,0.2);}
+.stars{color:var(--gold);margin-bottom:16px;letter-spacing:3px;font-size:0.8rem;}
+.testimonial-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.05rem;font-style:italic;
+  color:var(--text);line-height:1.7;margin-bottom:20px;
+}
+.testimonial-author{
+  display:flex;align-items:center;gap:12px;
+}
+.author-avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--rose-dim),var(--gold));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:0.9rem;color:var(--black);
+}
+.author-name{font-size:0.78rem;color:var(--cream);}
+.author-title{font-size:0.65rem;color:var(--text-dim);}
+
+/* CART DRAWER */
+.cart-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.6);
+  z-index:800;opacity:0;pointer-events:none;transition:opacity 0.3s;
+  backdrop-filter:blur(4px);
+}
+.cart-overlay.open{opacity:1;pointer-events:all;}
+.cart-drawer{
+  position:fixed;right:0;top:0;bottom:0;
+  width:420px;background:var(--dark2);
+  z-index:801;
+  transform:translateX(100%);transition:transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  display:flex;flex-direction:column;
+  border-left:1px solid rgba(200,149,108,0.15);
+}
+.cart-drawer.open{transform:translateX(0);}
+.cart-header{
+  padding:32px;
+  border-bottom:1px solid rgba(200,149,108,0.1);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.cart-header h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.5rem;color:var(--cream);
+}
+.close-btn{
+  background:none;border:none;
+  color:var(--text-dim);font-size:1.3rem;
+  cursor:none;transition:color 0.2s;
+}
+.close-btn:hover{color:var(--rose-light);}
+.cart-items{flex:1;overflow-y:auto;padding:24px 32px;}
+.cart-item{
+  display:flex;gap:16px;
+  padding:20px 0;
+  border-bottom:1px solid rgba(200,149,108,0.08);
+}
+.cart-item-thumb{
+  width:70px;height:70px;
+  background:var(--dark3);
+  border-radius:4px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;
+}
+.cart-item-info{flex:1;}
+.cart-item-name{font-size:0.85rem;color:var(--cream);margin-bottom:4px;}
+.cart-item-variant{font-size:0.7rem;color:var(--text-dim);margin-bottom:8px;}
+.cart-item-price{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--gold);}
+.cart-item-remove{
+  background:none;border:none;
+  color:var(--text-dim);font-size:0.85rem;
+  cursor:none;transition:color 0.2s;align-self:flex-start;
+}
+.cart-item-remove:hover{color:var(--rose);}
+.cart-footer{
+  padding:24px 32px 32px;
+  border-top:1px solid rgba(200,149,108,0.1);
+}
+.cart-total{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:20px;
+}
+.cart-total span:first-child{font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-dim);}
+.cart-total span:last-child{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold);}
+.checkout-btn{
+  width:100%;background:var(--rose);
+  border:none;color:var(--black);
+  padding:16px;border-radius:2px;
+  font-family:'Jost',sans-serif;
+  font-size:0.75rem;letter-spacing:0.25em;text-transform:uppercase;
+  cursor:none;transition:all 0.3s;font-weight:500;
+}
+.checkout-btn:hover{background:var(--rose-light);}
+.empty-cart{
+  text-align:center;padding:60px 20px;
+  color:var(--text-dim);
+}
+.empty-cart .ec-icon{font-size:2.5rem;opacity:0.3;margin-bottom:16px;}
+.empty-cart p{font-size:0.85rem;}
+
+/* FOOTER */
+footer{
+  padding:80px 60px 40px;
+  background:var(--dark);
+  border-top:1px solid rgba(200,149,108,0.08);
+}
+.footer-top{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:60px;margin-bottom:60px;
+}
+.footer-brand{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.4rem;letter-spacing:0.2em;
+  color:var(--cream);margin-bottom:16px;
+}
+.footer-brand span{color:var(--rose);}
+.footer-tagline{font-size:0.78rem;color:var(--text-dim);line-height:1.7;max-width:280px;}
+.footer-col h4{
+  font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--rose);margin-bottom:20px;
+}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.footer-col a{
+  font-size:0.78rem;color:var(--text-dim);
+  text-decoration:none;transition:color 0.2s;
+}
+.footer-col a:hover{color:var(--rose-light);}
+.footer-bottom{
+  border-top:1px solid rgba(200,149,108,0.08);
+  padding-top:24px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.footer-bottom p{font-size:0.68rem;color:var(--text-dim);letter-spacing:0.05em;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--dark2);border:1px solid rgba(200,149,108,0.3);
+  color:var(--text);padding:14px 28px;border-radius:4px;
+  font-size:0.8rem;z-index:900;
+  opacity:0;transition:all 0.4s;pointer-events:none;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ANIMATIONS */
+@keyframes heroIn{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-8px);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.fade-up{animation:fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) both;}
+.fade-up-1{animation-delay:0.1s;}
+.fade-up-2{animation-delay:0.2s;}
+.fade-up-3{animation-delay:0.3s;}
+
+@media(max-width:900px){
+  nav{padding:20px 24px;}
+  .nav-links{display:none;}
+  .hero{padding:0 24px;flex-direction:column;justify-content:center;padding-top:80px;}
+  .hero-3d{position:relative;right:auto;top:auto;transform:none;width:100%;height:300px;}
+  .hero-content{max-width:100%;}
+  .products-section,.customizer-section,.testimonials-section,.features-section,footer{padding-left:24px;padding-right:24px;}
+  .product-grid{grid-template-columns:1fr;}
+  .customizer-layout{grid-template-columns:1fr;gap:40px;}
+  #customizer-canvas-wrap{height:350px;}
+  .features-section{grid-template-columns:1fr 1fr;}
+  .testimonial-track{grid-template-columns:1fr;}
+  .footer-top{grid-template-columns:1fr 1fr;gap:40px;}
+  .cart-drawer{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">LUM<span>I</span>ÈRE</div>
+  <ul class="nav-links">
+    <li><a href="#products">Collection</a></li>
+    <li><a href="#customizer">Customize</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="toggleCart()">
+      <span>✦ Cart</span>
+      <div class="cart-count" id="cart-count">0</div>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Luxury Beauty Atelier</div>
+    <h1 class="hero-title">The Art of<br><em>Luminous</em><br>Beauty</h1>
+    <p class="hero-sub">Craft your perfect ritual. Every product is a masterpiece—customize formulas, textures, and finishes to match your unique elegance.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore Collection</button>
+      <button class="btn-ghost" onclick="document.getElementById('customizer').scrollIntoView({behavior:'smooth'})">Customize Yours</button>
+    </div>
+  </div>
+  <div class="hero-3d">
+    <canvas id="hero-canvas"></canvas>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee-track">
+    <div class="marquee-item">Cruelty Free</div>
+    <div class="marquee-item">Clean Formula</div>
+    <div class="marquee-item">Bespoke Blends</div>
+    <div class="marquee-item">Dermatologist Tested</div>
+    <div class="marquee-item">Sustainable Packaging</div>
+    <div class="marquee-item">100% Vegan</div>
+    <div class="marquee-item">Luxury Ingredients</div>
+    <div class="marquee-item">Cruelty Free</div>
+    <div class="marquee-item">Clean Formula</div>
+    <div class="marquee-item">Bespoke Blends</div>
+    <div class="marquee-item">Dermatologist Tested</div>
+    <div class="marquee-item">Sustainable Packaging</div>
+    <div class="marquee-item">100% Vegan</div>
+    <div class="marquee-item">Luxury Ingredients</div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <div class="section-header fade-up">
+    <div class="section-eyebrow">The Collection</div>
+    <h2 class="section-title">Curated <em>Essentials</em></h2>
+  </div>
+  <div class="product-grid" id="product-grid"></div>
+</section>
+
+<!-- CUSTOMIZER -->
+<section class="customizer-section" id="customizer">
+  <div class="customizer-layout">
+    <div id="customizer-canvas-wrap">
+      <canvas id="customizer-canvas"></canvas>
+    </div>
+    <div class="customizer-controls fade-up">
+      <h2 class="customizer-title">Design Your<br><em>Perfect</em> Formula</h2>
+      <p class="customizer-sub">Every detail matters. Choose your shade, finish, and packaging to create a product that is entirely, beautifully yours.</p>
+
+      <div class="control-group">
+        <label class="control-label">✦ Select Shade</label>
+        <div class="color-swatches" id="shade-swatches"></div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">✦ Finish</label>
+        <div class="option-pills" id="finish-pills"></div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">✦ Packaging</label>
+        <div class="option-pills" id="packaging-pills"></div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">✦ Intensity <span id="intensity-display" style="color:var(--cream);font-family:'Jost',sans-serif">80%</span></label>
+        <div class="range-wrap">
+          <input type="range" class="range-slider" id="intensity-slider" min="20" max="100" value="80" oninput="updateIntensity(this.value)">
+        </div>
+      </div>
+
+      <div class="customizer-price">
+        $<span id="custom-price">64.00</span>
+        <span>/ personalized piece</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="addCustomToCart()">Add to Cart</button>
+        <button class="btn-ghost" onclick="randomizeCustomizer()">✦ Surprise Me</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div class="feature-item fade-up">
+    <span class="feature-icon">🌿</span>
+    <div class="feature-name">Clean Ingredients</div>
+    <div class="feature-desc">Formulated with ethically sourced botanicals and zero harmful fillers.</div>
+  </div>
+  <div class="feature-item fade-up fade-up-1">
+    <span class="feature-icon">✨</span>
+    <div class="feature-name">Bespoke Blending</div>
+    <div class="feature-desc">Every custom order is blended fresh and shipped within 48 hours.</div>
+  </div>
+  <div class="feature-item fade-up fade-up-2">
+    <span class="feature-icon">🫙</span>
+    <div class="feature-name">Eco Packaging</div>
+    <div class="feature-desc">Refillable vessels crafted from recycled glass and bioplastics.</div>
+  </div>
+  <div class="feature-item fade-up fade-up-3">
+    <span class="feature-icon">💌</span>
+    <div class="feature-name">Free Gift Wrap</div>
+    <div class="feature-desc">Complimentary luxury gift wrapping and a handwritten note on every order.</div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section" id="testimonials">
+  <div class="section-header fade-up">
+    <div class="section-eyebrow">Client Love</div>
+    <h2 class="section-title">Stories of <em>Radiance</em></h2>
+  </div>
+  <div class="testimonial-track" id="testimonial-track"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">LUM<span>I</span>ÈRE</div>
+      <p class="footer-tagline">Where science meets artistry. Bespoke beauty crafted for your unique luminosity since 2018.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">Skincare</a></li>
+        <li><a href="#">Colour</a></li>
+        <li><a href="#">Fragrance</a></li>
+        <li><a href="#">Gift Sets</a></li>
+        <li><a href="#">New Arrivals</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Atelier</h4>
+      <ul>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Ingredients</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Care</h4>
+      <ul>
+        <li><a href="#">Shipping</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Lumière Beauty Atelier — All rights reserved.</p>
+    <p>Privacy · Terms · Cookies</p>
+  </div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-header">
+    <h2>Your Selection</h2>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items-list"></div>
+  <div class="cart-footer" id="cart-footer">
+    <div class="cart-total">
+      <span>Total</span>
+      <span id="cart-total">$0.00</span>
+    </div>
+    <button class="checkout-btn">Proceed to Checkout</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── CURSOR ─────────────────────────────────────────────────── */
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx-4+'px';cur.style.top=my-4+'px';
+});
+function animCursor(){
+  rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;
+  ring.style.left=rx-16+'px';ring.style.top=ry-16+'px';
+  requestAnimationFrame(animCursor);
+}animCursor();
+document.querySelectorAll('button,a,.product-card,.swatch,.pill').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('hover'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('hover'));
+});
+
+/* ── DATA ───────────────────────────────────────────────────── */
+const PRODUCTS=[
+  {id:1,name:'Velvet Serum',category:'Skincare',desc:'A weightless elixir of hyaluronic acid and bakuchiol that plumps and resurfaces overnight.',price:88,badge:'Bestseller',emoji:'💧',color:0xc8956c},
+  {id:2,name:'Satin Lip Color',category:'Colour',desc:'Pigment-rich yet featherlight. 12-hour wear with a satin finish that never settles in lines.',price:42,badge:'New',emoji:'💄',color:0xe8a0b4},
+  {id:3,name:'Glow Elixir Oil',category:'Skincare',desc:'A luminizing face oil blend of 18 rare botanical extracts for a lit-from-within radiance.',price:96,badge:'',emoji:'✨',color:0xd4a853},
+  {id:4,name:'Matte Setting Powder',category:'Colour',desc:'Translucent micro-milled silk powder that blurs pores and controls shine for 16 hours.',price:58,badge:'',emoji:'🌸',color:0xf5ede4},
+  {id:5,name:'Rose Cloud Mask',category:'Skincare',desc:'An overnight barrier mask fusing rose hip stem cells with ceramides for deep restoration.',price:74,badge:'Award Winner',emoji:'🌹',color:0xc47a8a},
+  {id:6,name:'Brow Architect',category:'Colour',desc:'Precision micro-tip pen with waterproof ink that mimics real hair strokes flawlessly.',price:36,badge:'',emoji:'🖋',color:0x6b4c3b},
+];
+const SHADES=[
+  {name:'Nude Blush',hex:'#e8b09a'},
+  {name:'Rose Petal',hex:'#d4787e'},
+  {name:'Berry Wine',hex:'#8b3a4a'},
+  {name:'Warm Nude',hex:'#c9956c'},
+  {name:'Champagne',hex:'#e8c878'},
+  {name:'Ivory',hex:'#f5ede4'},
+];
+const FINISHES=['Satin','Matte','Glossy','Shimmer','Natural'];
+const PACKAGINGS=['Classic Noir','Blush Rose','Ivory Pearl','Gold Edition'];
+const TESTIMONIALS=[
+  {text:'The custom serum changed my entire skincare routine. Nothing I\'ve tried compares to this level of personalization.',name:'Amélie R.',title:'Skincare Enthusiast',stars:5,init:'A'},
+  {text:'The 3D customizer made me feel like a beauty director. My custom lip color is perfection — I\'ll never buy off the shelf again.',name:'Sofia M.',title:'Makeup Artist',stars:5,init:'S'},
+  {text:'Lumière is the only brand that takes clean beauty seriously without sacrificing that luxury, editorial feel.',name:'Charlotte D.',title:'Wellness Editor',stars:5,init:'C'},
+];
+
+/* ── THREE.JS HELPERS ──────────────────────────────────────── */
+function createScene(canvasId,bgAlpha=0){
+  const canvas=document.getElementById(canvasId);
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.shadowMap.enabled=true;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(40,1,0.1,100);
+  camera.position.set(0,0,5);
+  // Lights
+  const amb=new THREE.AmbientLight(0xffe8d4,0.6);
+  scene.add(amb);
+  const key=new THREE.DirectionalLight(0xfff0e0,1.2);
+  key.position.set(3,4,3);key.castShadow=true;
+  scene.add(key);
+  const fill=new THREE.DirectionalLight(0xc8956c,0.4);
+  fill.position.set(-3,-2,2);
+  scene.add(fill);
+  const rim=new THREE.DirectionalLight(0xd4a853,0.3);
+  rim.position.set(0,0,-5);
+  scene.add(rim);
+  function resize(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  return{renderer,scene,camera};
+}
+
+function makePerfumeMesh(color=0xc8956c){
+  const g=new THREE.Group();
+  // Bottle body
+  const bodyGeo=new THREE.CylinderGeometry(0.5,0.6,1.8,32);
+  const bodyMat=new THREE.MeshPhysicalMaterial({
+    color,metalness:0.05,roughness:0.1,
+    transmission:0.7,thickness:0.5,
+    transparent:true,opacity:0.85,
+  });
+  const body=new THREE.Mesh(bodyGeo,bodyMat);
+  g.add(body);
+  // Shoulder
+  const shGeo=new THREE.SphereGeometry(0.5,32,16,0,Math.PI*2,0,Math.PI/2);
+  const sh=new THREE.Mesh(shGeo,bodyMat);
+  sh.position.y=0.9;g.add(sh);
+  // Neck
+  const nGeo=new THREE.CylinderGeometry(0.18,0.35,0.5,24);
+  const nMat=new THREE.MeshPhysicalMaterial({color:0xc8956c,metalness:0.3,roughness:0.2});
+  const n=new THREE.Mesh(nGeo,nMat);
+  n.position.y=1.35;g.add(n);
+  // Cap
+  const cGeo=new THREE.CylinderGeometry(0.22,0.22,0.35,24);
+  const cMat=new THREE.MeshStandardMaterial({color:0xd4a853,metalness:0.8,roughness:0.15});
+  const cap=new THREE.Mesh(cGeo,cMat);
+  cap.position.y=1.78;g.add(cap);
+  // Base label
+  const lGeo=new THREE.PlaneGeometry(0.7,0.5);
+  const lMat=new THREE.MeshStandardMaterial({color:0x1a1410,roughness:0.8,transparent:true,opacity:0.7});
+  const lbl=new THREE.Mesh(lGeo,lMat);
+  lbl.position.set(0,0,0.51);g.add(lbl);
+  return g;
+}
+
+function makeLipstickMesh(color=0xe8a0b4){
+  const g=new THREE.Group();
+  const tubeMat=new THREE.MeshStandardMaterial({color:0xd4a853,metalness:0.9,roughness:0.1});
+  const tube=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,2,24),tubeMat);
+  g.add(tube);
+  const bulletMat=new THREE.MeshStandardMaterial({color,roughness:0.15,metalness:0.1});
+  const bullet=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.7,24),bulletMat);
+  bullet.position.y=1.2;g.add(bullet);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(0.28,0.3,24),bulletMat);
+  tip.position.y=1.7;g.add(tip);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.04,12,32),new THREE.MeshStandardMaterial({color:0xe8c878,metalness:1,roughness:0.1}));
+  ring.position.y=0.9;ring.rotation.x=Math.PI/2;g.add(ring);
+  return g;
+}
+
+function makeJarMesh(color=0xd4a853){
+  const g=new THREE.Group();
+  const jarMat=new THREE.MeshPhysicalMaterial({
+    color:0xf5ede4,metalness:0.02,roughness:0.05,
+    transmission:0.6,thickness:0.4,transparent:true,opacity:0.9,
+  });
+  const jar=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.8,1.0,40),jarMat);
+  g.add(jar);
+  const lidMat=new THREE.MeshStandardMaterial({color,metalness:0.7,roughness:0.2});
+  const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,0.25,40),lidMat);
+  lid.position.y=0.625;g.add(lid);
+  const inner=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,0.5,32),new THREE.MeshStandardMaterial({color:0xffe0d0,roughness:0.9}));
+  inner.position.y=-0.2;g.add(inner);
+  return g;
+}
+
+/* ── HERO SCENE ─────────────────────────────────────────────── */
+(()=>{
+  const {renderer,scene,camera}=createScene('hero-canvas');
+  const models=[
+    makePerfumeMesh(0xc8956c),
+    makeLipstickMesh(0xe8a0b4),
+    makeJarMesh(0xd4a853),
+  ];
+  models.forEach((m,i)=>{
+    m.position.x=(i-1)*1.5;
+    m.position.y=i%2===0?0.2:-0.2;
+    m.scale.set(0.7,0.7,0.7);
+    scene.add(m);
+  });
+  // Floating particles
+  const pts=[];
+  for(let i=0;i<80;i++){
+    pts.push((Math.random()-0.5)*10,(Math.random()-0.5)*8,(Math.random()-0.5)*5);
+  }
+  const pg=new THREE.BufferGeometry();
+  pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  const pm=new THREE.PointsMaterial({color:0xd4a853,size:0.04,transparent:true,opacity:0.6});
+  scene.add(new THREE.Points(pg,pm));
+
+  let t=0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t+=0.005;
+    models.forEach((m,i)=>{
+      m.rotation.y=t+i*1.2;
+      m.position.y=Math.sin(t+i)*0.15+(i%2===0?0.2:-0.2);
+    });
+    renderer.render(scene,camera);
+  }animate();
+})();
+
+/* ── PRODUCT CARDS ──────────────────────────────────────────── */
+const productScenes=[];
+function renderProducts(){
+  const grid=document.getElementById('product-grid');
+  grid.innerHTML=PRODUCTS.map((p,i)=>`
+    <div class="product-card fade-up" style="animation-delay:${i*0.08}s">
+      <div class="product-canvas-wrap">
+        <canvas id="pcanvas-${p.id}"></canvas>
+        ${p.badge?`<div class="product-badge">${p.badge}</div>`:''}
+      </div>
+      <div class="product-info">
+        <div class="product-category">${p.category}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <div class="product-price">$${p.price}.00</div>
+          <button class="add-to-cart" onclick="addToCart(${p.id})">Add to Cart</button>
+        </div>
+      </div>
+      <button class="customize-btn" onclick="jumpToCustomizer(${p.id})">✦ Customize This Product</button>
+    </div>
+  `).join('');
+
+  PRODUCTS.forEach(p=>{
+    setTimeout(()=>{
+      const {renderer,scene,camera}=createScene(`pcanvas-${p.id}`);
+      let mesh;
+      if(p.category==='Skincare'&&p.emoji==='💧') mesh=makePerfumeMesh(p.color);
+      else if(p.category==='Colour'&&p.emoji==='💄') mesh=makeLipstickMesh(p.color);
+      else if(p.category==='Skincare') mesh=makeJarMesh(p.color);
+      else if(p.emoji==='🖋') mesh=makeLipstickMesh(p.color);
+      else mesh=makePerfumeMesh(p.color);
+      mesh.scale.set(0.65,0.65,0.65);
+      scene.add(mesh);
+      let drag=false,lastX=0,velY=0.008;
+      const cnv=document.getElementById(`pcanvas-${p.id}`);
+      cnv.addEventListener('mousedown',e=>{drag=true;lastX=e.clientX;});
+      document.addEventListener('mouseup',()=>drag=false);
+      document.addEventListener('mousemove',e=>{if(drag){const dx=e.clientX-lastX;mesh.rotation.y+=dx*0.015;lastX=e.clientX;}});
+      let t2=Math.random()*100;
+      function anim(){
+        requestAnimationFrame(anim);
+        t2+=0.008;
+        if(!drag) mesh.rotation.y+=velY;
+        mesh.position.y=Math.sin(t2)*0.12;
+        renderer.render(scene,camera);
+      }anim();
+    },100);
+  });
+}
+
+/* ── CUSTOMIZER ─────────────────────────────────────────────── */
+let custState={shadeIdx:0,finishIdx:0,packagingIdx:0,intensity:80,basePrice:64};
+let custMesh=null,custScene=null,custRenderer=null;
+
+(()=>{
+  const {renderer,scene,camera}=createScene('customizer-canvas');
+  custRenderer=renderer;custScene=scene;
+  custMesh=makePerfumeMesh(new THREE.Color(SHADES[0].hex).getHex());
+  custMesh.scale.set(1.1,1.1,1.1);
+  scene.add(custMesh);
+  let drag=false,lastX=0;
+  const cv=document.getElementById('customizer-canvas');
+  cv.addEventListener('mousedown',e=>{drag=true;lastX=e.clientX;});
+  document.addEventListener('mouseup',()=>drag=false);
+  document.addEventListener('mousemove',e=>{if(drag&&custMesh){const dx=e.clientX-lastX;custMesh.rotation.y+=dx*0.015;lastX=e.clientX;}});
+  let ct=0;
+  function anim(){
+    requestAnimationFrame(anim);ct+=0.007;
+    if(!drag&&custMesh){custMesh.rotation.y+=0.006;custMesh.position.y=Math.sin(ct)*0.1;}
+    renderer.render(scene,camera);
+  }anim();
+})();
+
+function buildCustomizerUI(){
+  // Shades
+  const sw=document.getElementById('shade-swatches');
+  sw.innerHTML=SHADES.map((s,i)=>`
+    <div class="swatch ${i===0?'active':''}" style="background:${s.hex}" 
+         title="${s.name}" onclick="selectShade(${i},this)"></div>
+  `).join('');
+  // Finish
+  const fp=document.getElementById('finish-pills');
+  fp.innerHTML=FINISHES.map((f,i)=>`
+    <button class="pill ${i===0?'active':''}" onclick="selectPill(this,'finish-pills',${i},'finish')">${f}</button>
+  `).join('');
+  // Packaging
+  const pp=document.getElementById('packaging-pills');
+  pp.innerHTML=PACKAGINGS.map((p,i)=>`
+    <button class="pill ${i===0?'active':''}" onclick="selectPill(this,'packaging-pills',${i},'packaging')">${p}</button>
+  `).join('');
+}
+
+function selectShade(idx,el){
+  custState.shadeIdx=idx;
+  document.querySelectorAll('#shade-swatches .swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  updateCustMeshColor(SHADES[idx].hex);
+  updateCustomPrice();
+}
+
+function selectPill(el,containerId,idx,type){
+  document.querySelectorAll(`#${containerId} .pill`).forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  custState[type+'Idx']=idx;
+  updateCustomPrice();
+}
+
+function updateIntensity(val){
+  custState.intensity=parseInt(val);
+  document.getElementById('intensity-display').textContent=val+'%';
+  updateCustomPrice();
+}
+
+function updateCustMeshColor(hex){
+  if(!custMesh) return;
+  const col=new THREE.Color(hex);
+  custMesh.traverse(child=>{
+    if(child.isMesh&&child.material.transmission>0){
+      child.material.color.set(col);
+    }
+  });
+}
+
+function updateCustomPrice(){
+  const base=64;
+  const shadeBonus=custState.shadeIdx>3?8:0;
+  const finishBonus=[0,0,4,8,0][custState.finishIdx]||0;
+  const packBonus=[0,6,10,18][custState.packagingIdx]||0;
+  const total=(base+shadeBonus+finishBonus+packBonus).toFixed(2);
+  document.getElementById('custom-price').textContent=total;
+  custState.basePrice=parseFloat(total);
+}
+
+function randomizeCustomizer(){
+  const si=Math.floor(Math.random()*SHADES.length);
+  const fi=Math.floor(Math.random()*FINISHES.length);
+  const pi=Math.floor(Math.random()*PACKAGINGS.length);
+  document.querySelectorAll('#shade-swatches .swatch')[si].click();
+  document.querySelectorAll('#finish-pills .pill')[fi].click();
+  document.querySelectorAll('#packaging-pills .pill')[pi].click();
+  const iv=Math.floor(Math.random()*80)+20;
+  const slider=document.getElementById('intensity-slider');
+  slider.value=iv;updateIntensity(iv);
+  showToast('✦ New combination created!');
+}
+
+function addCustomToCart(){
+  const shade=SHADES[custState.shadeIdx].name;
+  const finish=FINISHES[custState.finishIdx];
+  const pkg=PACKAGINGS[custState.packagingIdx];
+  const item={
+    id:'custom-'+Date.now(),
+    name:'Custom Blend',
+    variant:`${shade} · ${finish} · ${pkg}`,
+    price:custState.basePrice,
+    emoji:'✨',
+  };
+  cart.push(item);
+  renderCart();
+  showToast('✦ Custom blend added to cart');
+}
+
+function jumpToCustomizer(productId){
+  document.getElementById('customizer').scrollIntoView({behavior:'smooth'});
+}
+
+/* ── CART ───────────────────────────────────────────────────── */
+let cart=[];
+function addToCart(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  cart.push({id:Date.now(),name:p.name,variant:p.category,price:p.price,emoji:p.emoji});
+  renderCart();
+  showToast(`✦ ${p.name} added to cart`);
+}
+function removeFromCart(id){
+  cart=cart.filter(x=>x.id!==id);
+  renderCart();
+}
+function renderCart(){
+  const count=cart.length;
+  document.getElementById('cart-count').textContent=count;
+  const list=document.getElementById('cart-items-list');
+  if(!count){
+    list.innerHTML=`<div class="empty-cart"><div class="ec-icon">✦</div><p>Your selection is empty.<br>Discover our collection.</p></div>`;
+    document.getElementById('cart-footer').style.display='none';
+    return;
+  }
+  document.getElementById('cart-footer').style.display='';
+  list.innerHTML=cart.map(item=>`
+    <div class="cart-item">
+      <div class="cart-item-thumb">${item.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-variant">${item.variant}</div>
+        <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+      </div>
+      <button class="cart-item-remove" onclick="removeFromCart(${item.id})">✕</button>
+    </div>
+  `).join('');
+  const total=cart.reduce((s,x)=>s+x.price,0);
+  document.getElementById('cart-total').textContent='$'+total.toFixed(2);
+}
+function toggleCart(){
+  document.getElementById('cart-overlay').classList.toggle('open');
+  document.getElementById('cart-drawer').classList.toggle('open');
+}
+
+/* ── TESTIMONIALS ───────────────────────────────────────────── */
+function renderTestimonials(){
+  document.getElementById('testimonial-track').innerHTML=TESTIMONIALS.map(t=>`
+    <div class="testimonial-card fade-up">
+      <div class="stars">${'★'.repeat(t.stars)}</div>
+      <div class="testimonial-text">"${t.text}"</div>
+      <div class="testimonial-author">
+        <div class="author-avatar">${t.init}</div>
+        <div><div class="author-name">${t.name}</div><div class="author-title">${t.title}</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── TOAST ──────────────────────────────────────────────────── */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ── INIT ───────────────────────────────────────────────────── */
+renderProducts();
+buildCustomizerUI();
+renderTestimonials();
+renderCart();
+</script>
+</body>
+</html>
